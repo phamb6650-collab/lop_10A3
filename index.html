@@ -1,0 +1,1973 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>10A3 - THPT Phan Chu Trinh | Dashboard</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <!-- Custom Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] },
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#EC4899',
+                        dark: '#111827',
+                        glass: 'rgba(255, 255, 255, 0.7)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1, #fbc2eb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+        
+        .glass-sidebar {
+            background: rgba(17, 25, 40, 0.75);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hover-card { transition: all 0.3s ease; }
+        .hover-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.04); }
+        
+        /* Floating Shapes */
+        .blob { position: absolute; filter: blur(40px); z-index: -1; opacity: 0.6; animation: float 10s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(20px, -20px); } }
+        
+        .nav-item { transition: all 0.3s ease; border-left: 3px solid transparent; }
+        .nav-item.active-nav { 
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 100%);
+            border-left-color: #fff; 
+            color: #fff; 
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        .nav-item:hover:not(.active-nav) { background: rgba(255, 255, 255, 0.05); padding-left: 1.25rem; }
+        
+        .msg-bubble { max-width: 75%; word-wrap: break-word; }
+        ::selection { background: #f472b6; color: white; }
+
+        /* --- NEW ANIMATIONS --- */
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(to right, #2563eb, #7c3aed, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Button Shine Effect */
+        .btn-shine { position: relative; overflow: hidden; }
+        .btn-shine::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn-shine:hover::after { left: 100%; }
+
+        /* Zoom In Entrance */
+        .zoom-in { animation: zoomIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: scale(0.95); }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* iOS Slide Transition */
+        .slide-enter { animation: slideEnter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; transform: translateX(30px); }
+        @keyframes slideEnter { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Mobile Bottom Nav Active State */
+        .bottom-nav-active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white !important;
+            transform: translateY(-12px) scale(1.15);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Hide Scrollbar for horizontal scrolling */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Mobile Touch Optimizations */
+        * { -webkit-tap-highlight-color: transparent; }
+        body { touch-action: manipulation; overscroll-behavior-y: none; }
+        .overflow-y-auto, .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+        
+        .story-ring { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); padding: 2px; }
+
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <!-- LOADING OVERLAY -->
+    <div id="loading-overlay" class="fixed inset-0 bg-white z-[60] flex flex-col items-center justify-center">
+        <div class="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <h2 class="text-xl font-bold text-gray-800">Đang kết nối máy chủ...</h2>
+        <p class="text-gray-500 text-sm mt-2">Vui lòng đợi trong giây lát</p>
+    </div>
+
+    <!-- ================= LOGIN SCREEN ================= -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 relative">
+        <!-- Background Blobs -->
+        <div class="blob bg-purple-400 w-64 h-64 rounded-full top-10 left-10 mix-blend-multiply animate-blob"></div>
+        <div class="blob bg-yellow-400 w-64 h-64 rounded-full top-10 right-10 mix-blend-multiply animate-blob animation-delay-2000"></div>
+        <div class="blob bg-pink-400 w-64 h-64 rounded-full -bottom-8 left-20 mix-blend-multiply animate-blob animation-delay-4000"></div>
+
+        <!-- Nút cài đặt kết nối -->
+        <button onclick="openConfigModal()" class="hidden absolute top-4 right-4 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full text-sm backdrop-blur-md transition flex items-center gap-2 shadow-lg border border-white/20">
+            <i class="fas fa-wifi"></i> <span id="conn-status-label">Cài đặt Kết nối</span>
+        </button>
+
+        <div class="glass-panel w-full max-w-md p-8 rounded-3xl shadow-2xl fade-in">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-tr from-blue-500 to-purple-600 rounded-full mx-auto flex items-center justify-center shadow-lg mb-4 animate-bounce">
+                    <i class="fas fa-graduation-cap text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">Lớp 10A3</h1>
+                <p class="text-gray-500 mt-2">THPT Phan Chu Trinh - Phan Thiết</p>
+            </div>
+
+            <form id="login-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tên đăng nhập</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="username" class="pl-10 block w-full rounded-xl border-gray-300 bg-white/50 border focus:ring-primary focus:border-primary py-3 transition" placeholder="Nhập username..." required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="password" class="pl-10 block w-full rounded-xl border-gray-300 bg-white/50 border focus:ring-primary focus:border-primary py-3 transition" placeholder="••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-shine w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg shadow-blue-500/30 text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transform transition hover:scale-[1.02]">
+                    ĐĂNG NHẬP HỆ THỐNG
+                </button>
+            </form>
+            <div class="mt-6 text-center text-xs text-gray-500">
+                Hệ thống quản lý nội bộ. Liên hệ Bảo đẹp trai để cấp tài khoản.
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP ================= -->
+    <div id="app-view" class="hidden flex h-screen overflow-hidden bg-white/30 backdrop-blur-md">
+        
+        <!-- Mobile Overlay -->
+        <div id="mobile-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden backdrop-blur-sm transition-opacity"></div>
+        
+        <!-- SIDEBAR -->
+        <aside id="main-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 glass-sidebar flex flex-col transition-transform duration-300 transform -translate-x-full md:translate-x-0 md:static md:flex shadow-2xl border-r border-white/10 text-white">
+            <div class="h-20 flex items-center px-8 border-b border-gray-700">
+                <i class="fas fa-school text-2xl text-blue-400 mr-3"></i>
+                <span class="text-xl font-bold tracking-wide">10A3 Manager</span>
+            </div>
+
+            <div class="p-6 border-b border-gray-700 flex items-center gap-4">
+                <div class="relative">
+                    <img id="sidebar-avatar" src="" class="w-12 h-12 rounded-full border-2 border-blue-500 object-cover relative z-10">
+                    <div class="absolute inset-0 bg-blue-500 rounded-full animate-ping opacity-20"></div>
+                </div>
+                <div class="overflow-hidden">
+                    <h4 id="sidebar-name" class="font-bold text-sm truncate">User Name</h4>
+                    <span id="sidebar-role" class="text-xs text-gray-400 bg-gray-800 px-2 py-0.5 rounded-full">Role</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+                <a href="#" onclick="nav('dashboard')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl transition-all duration-300 group active-nav">
+                    <i class="fas fa-th-large w-6 group-hover:text-blue-400"></i> <span class="font-medium">Tổng quan</span>
+                </a>
+                <a href="#" onclick="nav('members')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-users w-6 group-hover:text-green-400"></i> <span class="font-medium">Thành viên</span>
+                </a>
+                <a href="#" onclick="nav('schedule')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-calendar-alt w-6 group-hover:text-yellow-400"></i> <span class="font-medium">Thời khóa biểu</span>
+                </a>
+                <a href="#" onclick="nav('homework')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-book-open w-6 group-hover:text-emerald-400"></i> <span class="font-medium">Bài tập</span>
+                </a>
+                <a href="#" onclick="nav('funds')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-piggy-bank w-6 group-hover:text-pink-400"></i> <span class="font-medium">Quỹ lớp</span>
+                </a>
+                <a href="#" onclick="nav('polls')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-vote-yea w-6 group-hover:text-teal-400"></i> <span class="font-medium">Bình chọn</span>
+                </a>
+                <a href="#" id="group-manager-link" onclick="nav('group')" class="hidden nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-users-cog w-6 group-hover:text-cyan-400"></i> <span class="font-medium">Quản lý tổ</span>
+                </a>
+                <a href="#" onclick="nav('gallery')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-images w-6 group-hover:text-rose-400"></i> <span class="font-medium">Kỷ yếu</span>
+                </a>
+                <a href="#" onclick="nav('chat')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-comments w-6 group-hover:text-purple-400"></i> <span class="font-medium">Nhắn tin</span>
+                </a>
+                <div class="border-t border-gray-700 my-2"></div>
+                <a href="#" onclick="nav('profile')" class="nav-item flex items-center px-4 py-3 text-gray-300 rounded-xl hover:bg-white/10 hover:text-white transition group">
+                    <i class="fas fa-user-cog w-6 group-hover:text-orange-400"></i> <span class="font-medium">Cá nhân</span>
+                </a>
+                <a href="#" id="admin-link" onclick="nav('admin')" class="hidden nav-item flex items-center px-4 py-3 text-yellow-400 rounded-xl hover:bg-yellow-400/10 transition group">
+                    <i class="fas fa-shield-alt w-6"></i> <span class="font-bold">Quản trị viên</span>
+                </a>
+            </nav>
+
+            <div class="p-4">
+                <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white rounded-xl transition duration-200">
+                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+            <!-- Mobile Header -->
+            <header class="md:hidden h-16 glass-panel border-0 border-b border-white/30 flex items-center justify-between px-6 z-20 sticky top-0 bg-white/60 backdrop-blur-xl shadow-sm transition-all duration-300">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-tr from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                        <i class="fas fa-graduation-cap text-sm"></i>
+                    </div>
+                    <span class="font-bold text-lg text-gray-800 tracking-tight">10A3 <span class="text-blue-600">App</span></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <img id="mobile-header-avatar" src="" class="w-8 h-8 rounded-full border border-white shadow-sm object-cover">
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <div id="main-content" class="flex-1 overflow-y-auto p-4 md:p-8 pb-28 md:pb-8">
+                <!-- Dynamic Content Injected Here -->
+            </div>
+
+            <!-- Mobile Bottom Navigation -->
+            <div id="bottom-nav" class="md:hidden fixed bottom-5 left-4 right-4 h-18 glass-panel rounded-3xl z-30 flex justify-around items-center shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-white/60 backdrop-blur-2xl bg-white/70 pb-1">
+                <button onclick="nav('dashboard')" class="nav-icon w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-blue-500 transition-all duration-300 active:scale-90" data-target="dashboard"><i class="fas fa-home text-xl"></i></button>
+                <button onclick="nav('schedule')" class="nav-icon w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-blue-500 transition-all duration-300 active:scale-90" data-target="schedule"><i class="fas fa-calendar-alt text-xl"></i></button>
+                <button onclick="nav('chat')" class="nav-icon w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-blue-500 transition-all duration-300 active:scale-90" data-target="chat"><i class="fas fa-comment-dots text-xl"></i></button>
+                <button onclick="nav('profile')" class="nav-icon w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-blue-500 transition-all duration-300 active:scale-90" data-target="profile"><i class="fas fa-user text-xl"></i></button>
+                <button onclick="toggleSidebar()" class="nav-icon w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-blue-500 transition-all duration-300 active:scale-90"><i class="fas fa-bars text-xl"></i></button>
+            </div>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ================= CONFIG & DATA STORE =================
+        const CONFIG_KEY = 'lop10a3_firebase_config';
+        
+        // --- CẤU HÌNH FIREBASE (BẠN PHẢI THAY ĐỔI PHẦN NÀY) ---
+        // 1. Truy cập https://console.firebase.google.com/
+        // 2. Tạo project mới -> Chọn Web App (icon </>)
+        // 3. Copy config dán vào bên dưới
+        let firebaseConfig = {
+            apiKey: "AIzaSyC3H4Ii18qxhX3LWIYDMqoLnMTloAQrZdA",
+            authDomain: "lop-10a3.firebaseapp.com",
+            databaseURL: "https://lop-10a3-default-rtdb.firebaseio.com",
+            projectId: "lop-10a3",
+            storageBucket: "lop-10a3.firebasestorage.app",
+            messagingSenderId: "572827619725",
+            appId: "1:572827619725:web:9ca98d72d6cea1af0d6dc4",
+            measurementId: "G-L5C5H6MHC2"
+        };
+
+        // Khởi tạo Firebase
+        let app, database;
+        let isOnline = false;
+        try {
+            if (!firebaseConfig.apiKey.includes("THAY_")) {
+                app = firebase.initializeApp(firebaseConfig);
+                database = firebase.database();
+                isOnline = true;
+            }
+        } catch (error) {
+            console.error("Lỗi khởi tạo Firebase:", error);
+        }
+        
+        const ROLES = {
+            admin: { label: 'Admin', color: 'bg-red-100 text-red-800' },
+            teacher: { label: 'Giáo viên', color: 'bg-blue-100 text-blue-800' },
+            monitor: { label: 'Lớp trưởng', color: 'bg-purple-100 text-purple-800' },
+            secretary: { label: 'Bí thư', color: 'bg-pink-100 text-pink-800' },
+            vicemonitor: { label: 'Lớp phó HT', color: 'bg-indigo-100 text-indigo-800' },
+            vicesecretary: { label: 'Phó bí thư', color: 'bg-orange-100 text-orange-800' },
+            treasurer: { label: 'Thủ quỹ', color: 'bg-yellow-100 text-yellow-800' },
+            leader1: { label: 'Tổ trưởng 1', color: 'bg-cyan-100 text-cyan-800' },
+            leader2: { label: 'Tổ trưởng 2', color: 'bg-cyan-100 text-cyan-800' },
+            leader3: { label: 'Tổ trưởng 3', color: 'bg-cyan-100 text-cyan-800' },
+            student: { label: 'Thành viên', color: 'bg-gray-100 text-gray-800' }
+        };
+
+        let currentUser = null;
+        let tempAvatarData = null;
+        let db = {
+            users: [],
+            messages: [],
+            funds: [], // { id, title, amount, type: 'in'|'out', date, by }
+            schedule: {}, // { mon: [], tue: [] ... }
+            announcements: [],
+            polls: [],
+            gallery: [],
+            homeworks: []
+        };
+
+        // Haptic Feedback Helper
+        function haptic() {
+            if (navigator.vibrate) navigator.vibrate(15);
+        }
+        
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 12) return "Chào buổi sáng";
+            if (hour < 18) return "Chào buổi chiều";
+            return "Chào buổi tối";
+        }
+
+        // ================= CORE FUNCTIONS =================
+        function fallbackToOffline() {
+            isOnline = false;
+            const stored = localStorage.getItem('lop10a3_data_v3');
+            if (stored) {
+                db = JSON.parse(stored);
+                if (!db.polls) db.polls = [];
+                if (!db.homeworks) db.homeworks = [];
+                if (!db.gallery) db.gallery = [];
+                if (!db.users) db.users = [];
+                
+                // Cập nhật currentUser từ DB để đảm bảo dữ liệu mới nhất
+                if (currentUser) {
+                    const updatedUser = db.users.find(u => u.id === currentUser.id);
+                    if (updatedUser) {
+                        currentUser = updatedUser;
+                        setupUI();
+                    }
+                }
+            } else {
+                seedData();
+            }
+            document.getElementById('loading-overlay').classList.add('hidden');
+            updateConnectionStatus(false);
+            refreshUI();
+        }
+
+        function initDB() {
+            if (isOnline) {
+                const dbRef = firebase.database().ref('/');
+                let isLoaded = false;
+
+                // Tự động chuyển Offline nếu load quá 5 giây
+                setTimeout(() => {
+                    if (!isLoaded) {
+                        console.warn("Kết nối chậm, chuyển sang chế độ Offline");
+                        fallbackToOffline();
+                    }
+                }, 5000);
+                
+                // Lắng nghe dữ liệu thay đổi từ Server (Realtime)
+                dbRef.on('value', (snapshot) => {
+                    isLoaded = true;
+                    const data = snapshot.val();
+                    
+                    if (data) {
+                        db = data;
+                        // Fix dữ liệu thiếu
+                        if (!db.polls) db.polls = [];
+                        if (!db.homeworks) db.homeworks = [];
+                        if (!db.gallery) db.gallery = [];
+                        if (!db.users) db.users = [];
+                        
+                        // Cập nhật currentUser từ DB để đảm bảo dữ liệu mới nhất (Avatar, tên...)
+                        if (currentUser) {
+                            const updatedUser = db.users.find(u => u.id === currentUser.id);
+                            if (updatedUser) {
+                                currentUser = updatedUser;
+                                setupUI();
+                            }
+                        }
+                    } else {
+                        // Chưa có dữ liệu trên mây -> Tạo dữ liệu mẫu
+                        seedData();
+                    }
+
+                    // Tắt màn hình chờ
+                    document.getElementById('loading-overlay').classList.add('hidden');
+                    updateConnectionStatus(true);
+
+                    refreshUI();
+                }, (error) => {
+                    console.error("Lỗi kết nối Firebase:", error);
+                    fallbackToOffline();
+                });
+            } else {
+                fallbackToOffline();
+            }
+        }
+
+        function updateConnectionStatus(online) {
+            const label = document.getElementById('conn-status-label');
+            if (label) label.innerText = online ? "Đã kết nối Server" : "Cài đặt Kết nối";
+        }
+
+        function refreshUI() {
+            if (currentUser) {
+                const activeTab = document.querySelector('.active-nav')?.getAttribute('onclick')?.match(/'(.*?)'/)?.[1] || 'dashboard';
+                nav(activeTab);
+            }
+        }
+
+        function seedData() {
+            db.users = [{
+                id: 'bao_admin',
+                username: 'bảo',
+                password: '123', 
+                fullname: 'Phạm Vương Gia Bảo',
+                role: 'student',
+                group: 0,
+                points: 100,
+                phone: '0909000111',
+                avatar: 'https://ui-avatars.com/api/?name=Bảo&background=random'
+            }];
+            db.announcements = [{
+                id: 1,
+                title: 'Chào mừng đến với Lớp 10A3',
+                content: 'Chào mừng tất cả mọi người đã tham gia vào lớp 10A3!',
+                date: new Date().toLocaleDateString('vi-VN'),
+                author: 'Bảo'
+            }];
+            ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'].forEach(day => {
+                db.schedule[day] = [];
+            });
+            saveDB();
+        }
+
+        function saveDB() {
+            if (isOnline) {
+                firebase.database().ref('/').set(db).catch(err => console.error(err));
+            } else {
+                localStorage.setItem('lop10a3_data_v3', JSON.stringify(db));
+            }
+        }
+
+        function login(e) {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            
+            const user = db.users.find(x => x.username === u && x.password === p);
+            if (user) {
+                currentUser = user;
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('app-view').classList.remove('hidden');
+                setupUI();
+                nav('dashboard');
+                
+                const Toast = Swal.mixin({
+                    toast: true, position: 'top-end', showConfirmButton: false, timer: 3000
+                });
+                Toast.fire({ icon: 'success', title: `Xin chào, ${user.fullname}!` });
+            } else {
+                Swal.fire('Lỗi', 'Sai tên đăng nhập hoặc mật khẩu!', 'error');
+            }
+        }
+
+        function logout() {
+            Swal.fire({
+                title: 'Đăng xuất?',
+                text: "Bạn có chắc muốn thoát phiên làm việc?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Đăng xuất',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    currentUser = null;
+                    location.reload();
+                }
+            });
+        }
+
+        function toggleSidebar() {
+            haptic();
+            const sidebar = document.getElementById('main-sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function setupUI() {
+            document.getElementById('sidebar-name').innerText = currentUser.fullname;
+            const roleInfo = ROLES[currentUser.role] || ROLES.student;
+            document.getElementById('sidebar-role').innerText = roleInfo.label;
+            document.getElementById('sidebar-avatar').src = currentUser.avatar;
+            document.getElementById('mobile-header-avatar').src = currentUser.avatar;
+            
+            if (currentUser.role === 'admin' || currentUser.username === 'bảo') {
+                document.getElementById('admin-link').classList.remove('hidden');
+            }
+            if (['leader1', 'leader2', 'leader3'].includes(currentUser.role)) {
+                document.getElementById('group-manager-link').classList.remove('hidden');
+            }
+        }
+
+        // ================= NAVIGATION & RENDERING =================
+        function nav(screen, param = null) {
+            haptic();
+            
+            // Xóa avatar tạm nếu rời khỏi trang cá nhân
+            if (screen !== 'profile') tempAvatarData = null;
+
+            // Update Active State
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active-nav'));
+            document.querySelectorAll('.nav-icon').forEach(el => {
+                el.classList.remove('bottom-nav-active');
+                el.classList.add('text-gray-400');
+            });
+            // Highlight current (simple logic)
+            
+            const content = document.getElementById('main-content');
+            content.innerHTML = ''; // Clear content
+            content.classList.remove('zoom-in', 'slide-enter');
+            void content.offsetWidth; // Trigger reflow
+            content.classList.add('slide-enter');
+            
+            // Close sidebar on mobile when navigating
+            if (window.innerWidth < 768) {
+                document.getElementById('main-sidebar').classList.add('-translate-x-full');
+                document.getElementById('mobile-overlay').classList.add('hidden');
+            }
+
+            // Add active class to clicked item (simplified matching)
+            const navLinks = document.querySelectorAll('.nav-item');
+            // Logic to find the correct nav item based on onclick attribute containing the screen name
+            navLinks.forEach(link => {
+                if(link.getAttribute('onclick').includes(`'${screen}'`)) {
+                    link.classList.add('active-nav');
+                }
+            });
+
+            // Update Bottom Nav Active State
+            const bottomIcon = document.querySelector(`.nav-icon[data-target="${screen}"]`);
+            if (bottomIcon) {
+                bottomIcon.classList.add('bottom-nav-active');
+                bottomIcon.classList.remove('text-gray-400');
+            }
+
+            switch(screen) {
+                case 'dashboard': renderDashboard(content); break;
+                case 'members': renderMembers(content); break;
+                case 'schedule': renderSchedule(content); break;
+                case 'homework': renderHomework(content); break;
+                case 'funds': renderFunds(content); break;
+                case 'polls': renderPolls(content); break;
+                case 'group': renderGroupManager(content); break;
+                case 'gallery': renderGallery(content); break;
+                case 'chat': renderChat(content); break;
+                case 'profile': renderProfile(content); break;
+                case 'user-profile': renderUserProfile(content, param); break;
+                case 'admin': renderAdmin(content); break;
+            }
+        }
+
+        // --- 1. DASHBOARD ---
+        function renderDashboard(container) {
+            const totalMembers = db.users.length;
+            const totalFund = db.funds.reduce((acc, cur) => cur.type === 'in' ? acc + cur.amount : acc - cur.amount, 0);
+            const today = new Date().toLocaleDateString('vi-VN');
+            const greeting = getGreeting();
+            const firstName = currentUser.fullname.split(' ').pop();
+            
+            // Logic cho Mobile: Lấy TKB hôm nay
+            const daysMap = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            const todayDay = daysMap[new Date().getDay()];
+            const todaySchedule = db.schedule[todayDay] || [];
+
+            container.innerHTML = `
+                <!-- ================= MOBILE VIEW (KHÁC BIỆT HOÀN TOÀN) ================= -->
+                <div class="md:hidden space-y-6">
+                    <!-- Header & Greeting -->
+                    <div class="flex justify-between items-center px-1">
+                        <div>
+                            <p class="text-gray-500 text-xs font-bold uppercase tracking-wider mb-1">${greeting},</p>
+                            <h1 class="text-3xl font-black text-gray-800 tracking-tight">${firstName} <span class="text-2xl">👋</span></h1>
+                        </div>
+                        <img src="${currentUser.avatar}" class="w-12 h-12 rounded-full border-2 border-white shadow-lg object-cover" onclick="nav('profile')">
+                    </div>
+
+                    <!-- Widget: Lịch học hôm nay -->
+                    <div class="bg-white/60 backdrop-blur-xl p-5 rounded-[2rem] border border-white/60 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-blue-400/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <h3 class="font-bold text-gray-800 flex items-center gap-2"><i class="fas fa-calendar-day text-blue-500"></i> Hôm nay</h3>
+                            <span class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold">${todayDay}</span>
+                        </div>
+                        <div class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide relative z-10">
+                            ${todaySchedule.length > 0 ? todaySchedule.map((s, i) => `
+                                <div class="min-w-[100px] bg-white p-3 rounded-2xl border border-gray-100 flex flex-col items-center text-center shadow-sm snap-start">
+                                    <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wide mb-1">Tiết ${i+1}</span>
+                                    <span class="font-bold text-blue-600 text-sm truncate w-full">${s.subject || '---'}</span>
+                                </div>
+                            `).join('') : '<p class="text-gray-400 text-sm italic w-full text-center py-2">Không có lịch học</p>'}
+                        </div>
+                    </div>
+
+                    <!-- Widget Grid (2x2) -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div onclick="nav('funds')" class="bg-gradient-to-br from-indigo-500 to-purple-600 p-5 rounded-[2rem] text-white shadow-lg shadow-indigo-500/30 relative overflow-hidden cursor-pointer active:scale-95 transition-transform">
+                            <div class="absolute bottom-0 right-0 -mb-4 -mr-4 w-20 h-20 bg-white/20 rounded-full blur-xl"></div>
+                            <i class="fas fa-wallet text-2xl mb-3 opacity-90"></i>
+                            <p class="text-xs opacity-80 font-medium">Quỹ lớp</p>
+                            <p class="text-lg font-bold tracking-tight">${totalFund.toLocaleString()}</p>
+                        </div>
+                        <div onclick="nav('homework')" class="bg-white p-5 rounded-[2rem] border border-white/60 shadow-sm relative overflow-hidden cursor-pointer active:scale-95 transition-transform">
+                            <div class="absolute top-4 right-4 w-2 h-2 bg-red-500 rounded-full ${db.homeworks.length > 0 ? 'animate-ping' : 'hidden'}"></div>
+                            <i class="fas fa-book-open text-2xl text-orange-500 mb-3"></i>
+                            <p class="text-xs text-gray-500 font-medium">Bài tập</p>
+                            <p class="text-lg font-bold text-gray-800">${db.homeworks.length} <span class="text-xs font-normal text-gray-400">mới</span></p>
+                        </div>
+                        <div onclick="nav('members')" class="bg-white p-5 rounded-[2rem] border border-white/60 shadow-sm relative overflow-hidden cursor-pointer active:scale-95 transition-transform">
+                            <div class="flex -space-x-2 mb-3 overflow-hidden">
+                                ${db.users.slice(0,3).map(u => `<img src="${u.avatar}" class="w-8 h-8 rounded-full border-2 border-white">`).join('')}
+                            </div>
+                            <p class="text-xs text-gray-500 font-medium">Thành viên</p>
+                            <p class="text-lg font-bold text-gray-800">${totalMembers}</p>
+                        </div>
+                        <div onclick="nav('gallery')" class="bg-gradient-to-br from-pink-500 to-rose-500 p-5 rounded-[2rem] text-white shadow-lg shadow-pink-500/30 relative overflow-hidden cursor-pointer active:scale-95 transition-transform">
+                            <i class="fas fa-camera-retro text-2xl mb-3 opacity-90"></i>
+                            <p class="text-xs opacity-80 font-medium">Kỷ yếu</p>
+                            <p class="text-lg font-bold tracking-tight">${db.gallery.length} <span class="text-xs font-normal opacity-80">ảnh</span></p>
+                        </div>
+                    </div>
+
+                    <!-- News Feed (Compact) -->
+                    <div>
+                        <div class="flex justify-between items-center mb-3 px-1">
+                            <h3 class="font-bold text-gray-800 text-lg">Tin mới nhất</h3>
+                            <span class="text-xs text-blue-500 font-bold">Xem tất cả</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${db.announcements.slice(0, 3).map(a => `
+                                <div class="bg-white/80 backdrop-blur-md p-4 rounded-2xl border border-white/50 shadow-sm flex gap-4 items-start active:scale-[0.98] transition-transform">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 font-bold text-lg shadow-inner">
+                                        ${a.author.charAt(0)}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-gray-800 text-sm truncate">${a.title}</h4>
+                                        <p class="text-xs text-gray-500 line-clamp-2 mt-1 leading-relaxed">${a.content}</p>
+                                        <span class="text-[10px] text-gray-400 mt-2 block font-medium">${a.date} • ${a.author}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= DESKTOP VIEW (GIỮ NGUYÊN) ================= -->
+                <div class="hidden md:block mb-6"><h2 class="text-3xl font-bold text-gradient inline-block">Tổng quan lớp học</h2><p class="text-gray-500">Hôm nay là ${today}</p></div>
+
+                <!-- Stats Cards -->
+                <div class="hidden md:grid md:grid-cols-3 gap-4 md:gap-6 mb-8 overflow-x-auto pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide snap-x snap-mandatory">
+                    <div class="min-w-[85vw] md:min-w-0 snap-center glass-panel p-6 rounded-2xl flex items-center hover-card transform transition border-0 tilt-card" data-tilt>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 mr-4">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">Tổng thành viên</p>
+                            <h3 class="text-2xl font-bold text-gray-800">${totalMembers}</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[85vw] md:min-w-0 snap-center glass-panel p-6 rounded-2xl flex items-center hover-card transform transition border-0 tilt-card" data-tilt>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 mr-4">
+                            <i class="fas fa-wallet text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">Quỹ lớp hiện tại</p>
+                            <h3 class="text-2xl font-bold text-gray-800">${totalFund.toLocaleString()} đ</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[85vw] md:min-w-0 snap-center glass-panel p-6 rounded-2xl flex items-center hover-card transform transition border-0 tilt-card" data-tilt>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-purple-500/30 mr-4">
+                            <i class="fas fa-bullhorn text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">Thông báo mới</p>
+                            <h3 class="text-2xl font-bold text-gray-800">${db.announcements.length}</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Announcements -->
+                <div class="hidden md:block glass-panel rounded-2xl p-6 hover-card border-0">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg text-gray-800">Bảng thông báo</h3>
+                        ${currentUser.role === 'admin' || currentUser.username === 'bảo' || currentUser.role === 'teacher' ? 
+                        `<button onclick="addAnnouncement()" class="btn-shine text-sm bg-blue-600 text-white px-3 py-1 rounded-lg hover:bg-blue-700 shadow-lg shadow-blue-500/30">+ Thêm</button>` : ''}
+                    </div>
+                    <div class="space-y-4">
+                        ${db.announcements.map(a => `
+                            <div class="p-5 bg-white/50 rounded-xl border-l-4 border-blue-500 hover:bg-white/80 transition shadow-sm">
+                                <div class="flex justify-between items-start">
+                                    <h4 class="font-bold text-gray-800">${a.title}</h4>
+                                    <span class="text-xs text-gray-400">${a.date}</span>
+                                </div>
+                                <p class="text-gray-600 mt-1 text-sm">${a.content}</p>
+                                <p class="text-xs text-blue-500 mt-2 font-medium">Đăng bởi: ${a.author}</p>
+                            </div>
+                        `).join('')}
+                        ${db.announcements.length === 0 ? '<p class="text-center text-gray-400">Chưa có thông báo nào.</p>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            // Init 3D Tilt Effect
+            setTimeout(() => {
+                document.querySelectorAll('.tilt-card').forEach(card => {
+                    card.addEventListener('mousemove', (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        const centerX = rect.width / 2;
+                        const centerY = rect.height / 2;
+                        const rotateX = ((y - centerY) / centerY) * -10;
+                        const rotateY = ((x - centerX) / centerX) * 10;
+                        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+                    });
+                });
+            }, 100);
+        }
+
+        function addAnnouncement() {
+            Swal.fire({
+                title: 'Đăng thông báo mới',
+                html: `
+                    <input id="swal-title" class="swal2-input" placeholder="Tiêu đề">
+                    <textarea id="swal-content" class="swal2-textarea" placeholder="Nội dung"></textarea>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Đăng',
+                preConfirm: () => {
+                    const title = document.getElementById('swal-title').value;
+                    const content = document.getElementById('swal-content').value;
+                    if (!title || !content) Swal.showValidationMessage('Vui lòng nhập đủ thông tin');
+                    return { title, content };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    db.announcements.unshift({
+                        id: Date.now(),
+                        title: result.value.title,
+                        content: result.value.content,
+                        date: new Date().toLocaleDateString('vi-VN'),
+                        author: currentUser.fullname
+                    });
+                    saveDB();
+                    nav('dashboard');
+                }
+            });
+        }
+
+        // --- 2. MEMBERS ---
+        function renderMembers(container) {
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gradient">Danh sách thành viên</h2>
+                    <div class="bg-white px-4 py-2 rounded-xl shadow-sm border flex items-center">
+                        <i class="fas fa-search text-gray-400 mr-2"></i>
+                        <input type="text" placeholder="Tìm kiếm..." class="outline-none text-sm" onkeyup="filterMembers(this.value)">
+                    </div>
+                </div>
+                
+                <!-- Mobile Card View -->
+                <div class="grid grid-cols-1 gap-4 md:hidden" id="members-mobile-list">
+                    ${db.users.map((u, index) => {
+                        const role = ROLES[u.role] || ROLES.student;
+                        
+                        return `
+                        <div onclick="nav('user-profile', '${u.id}')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 slide-up hover-card cursor-pointer" style="animation-delay: ${index * 50}ms">
+                            <img src="${u.avatar}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-gray-800 truncate">${u.fullname}</h4>
+                                <div class="flex flex-wrap items-center gap-2 mt-1">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${role.color}">${role.label}</span> 
+                                    <span class="text-xs text-gray-400">Tổ ${u.group || '-'}</span>
+                                </div>
+                            </div>
+                            <div class="text-right"><span class="block font-bold ${u.points >= 100 ? 'text-green-600' : 'text-red-500'}">${u.points}đ</span></div>
+                        </div>`;
+                    }).join('')}
+                </div>
+
+                <!-- Desktop Table View -->
+                <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold">
+                                <tr>
+                                    <th class="px-6 py-4">Họ và tên</th>
+                                    <th class="px-6 py-4">Chức vụ</th>
+                                    <th class="px-6 py-4">Tổ</th>
+                                    <th class="px-6 py-4">Điểm thi đua</th>
+                                    <th class="px-6 py-4">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-table-body" class="divide-y divide-gray-100">
+                                ${generateMemberRows(db.users)}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateMemberRows(users) {
+            return users.map((u, index) => {
+                const role = ROLES[u.role] || ROLES.student;
+                
+                return `
+                <tr onclick="nav('user-profile', '${u.id}')" class="hover:bg-gray-50 transition slide-up cursor-pointer" style="animation-delay: ${index * 50}ms">
+                    <td class="px-6 py-4 flex items-center gap-3">
+                        <img src="${u.avatar}" class="w-10 h-10 rounded-full object-cover border border-gray-200">
+                        <span class="font-medium text-gray-800">${u.fullname}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${role.color}">${role.label}</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600 font-medium">${u.group ? 'Tổ ' + u.group : '-'}</td>
+                    <td class="px-6 py-4 font-bold ${u.points >= 100 ? 'text-green-600' : 'text-red-500'}">${u.points}</td>
+                    <td class="px-6 py-4"><span class="w-2 h-2 bg-green-500 rounded-full inline-block mr-1"></span> Online</td>
+                </tr>
+            `}).join('');
+        }
+
+        function filterMembers(query) {
+            const filtered = db.users.filter(u => u.fullname.toLowerCase().includes(query.toLowerCase()));
+            document.getElementById('members-table-body').innerHTML = generateMemberRows(filtered);
+            
+            // Update mobile list as well
+            document.getElementById('members-mobile-list').innerHTML = filtered.map((u, index) => {
+                const role = ROLES[u.role] || ROLES.student;
+
+                return `
+                <div onclick="nav('user-profile', '${u.id}')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 slide-up hover-card cursor-pointer" style="animation-delay: ${index * 50}ms">
+                    <img src="${u.avatar}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-gray-800 truncate">${u.fullname}</h4>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${role.color}">${role.label}</span> 
+                            <span class="text-xs text-gray-400">Tổ ${u.group || '-'}</span>
+                        </div>
+                    </div>
+                    <div class="text-right"><span class="block font-bold ${u.points >= 100 ? 'text-green-600' : 'text-red-500'}">${u.points}đ</span></div>
+                </div>`;
+            }).join('');
+        }
+
+        // --- 3. SCHEDULE (TKB) ---
+        function renderSchedule(container) {
+            const days = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            const canEdit = currentUser.role === 'admin' || currentUser.username === 'bảo' || currentUser.role === 'monitor' || currentUser.role === 'vicemonitor';
+            const periods = 5; // 5 Tiết mỗi buổi
+
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gradient">Thời khóa biểu</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+
+            days.forEach(day => {
+                const daySchedule = db.schedule[day] || [];
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-full flex flex-col">
+                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-3">
+                            <h3 class="text-white font-bold text-center">${day}</h3>
+                        </div>
+                        <div class="p-4 space-y-2 flex-1">
+                `;
+                
+                for (let i = 0; i < periods; i++) {
+                    const slot = daySchedule[i] || {};
+                    const subject = slot.subject || '';
+                    
+                    html += `
+                        <div class="flex items-center text-sm border-b border-gray-50 pb-2 last:border-0 ${canEdit ? 'cursor-pointer hover:bg-gray-50' : ''}" 
+                             ${canEdit ? `onclick="updateScheduleSlot('${day}', ${i})"` : ''}>
+                            <span class="text-gray-400 font-mono text-xs w-16 font-bold">Tiết ${i + 1}</span>
+                            <span class="font-medium ${subject ? 'text-gray-800' : 'text-gray-300 italic'} flex-1">
+                                ${subject || (canEdit ? 'Chạm để nhập môn' : '-')}
+                            </span>
+                            ${canEdit ? '<i class="fas fa-pen text-xs text-gray-300"></i>' : ''}
+                        </div>
+                    `;
+                }
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function updateScheduleSlot(day, index) {
+            const currentSubject = (db.schedule[day] && db.schedule[day][index] && db.schedule[day][index].subject) || '';
+            Swal.fire({
+                title: `Cập nhật ${day} - Tiết ${index + 1}`,
+                input: 'text',
+                inputValue: currentSubject,
+                inputPlaceholder: 'Nhập tên môn học (VD: Toán)',
+                showCancelButton: true,
+                confirmButtonText: 'Lưu',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (!db.schedule) db.schedule = {};
+                    if (!db.schedule[day]) db.schedule[day] = [];
+                    
+                    db.schedule[day][index] = { subject: result.value };
+                    saveDB();
+                    nav('schedule');
+                }
+            });
+        }
+
+        // --- 3.5 HOMEWORK (BÀI TẬP) ---
+        function renderHomework(container) {
+            const canEdit = currentUser.role === 'admin' || currentUser.username === 'bảo' || currentUser.role === 'vicemonitor';
+            
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gradient">Bài tập về nhà</h2>
+                    ${canEdit ? `<button onclick="addHomework()" class="btn-shine bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 shadow-lg shadow-emerald-500/30">+ Giao bài tập</button>` : ''}
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${db.homeworks.map(hw => `
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative group hover:shadow-md transition">
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded uppercase">${hw.subject}</span>
+                                ${canEdit ? `<button onclick="deleteHomework(${hw.id})" class="text-gray-300 hover:text-red-500"><i class="fas fa-trash"></i></button>` : ''}
+                            </div>
+                            <h3 class="font-bold text-gray-800 text-lg mb-2">${hw.content}</h3>
+                            <div class="text-sm text-gray-500 flex items-center gap-2">
+                                <i class="fas fa-clock"></i> Hạn nộp: <span class="text-red-500 font-medium">${hw.deadline}</span>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-gray-50 text-xs text-gray-400">
+                                Giao bởi: ${hw.by}
+                            </div>
+                        </div>
+                    `).join('')}
+                    ${db.homeworks.length === 0 ? '<p class="col-span-full text-center text-gray-400 py-10">Không có bài tập nào cần làm. Tuyệt vời!</p>' : ''}
+                </div>
+            `;
+        }
+
+        function addHomework() {
+            Swal.fire({
+                title: 'Giao bài tập mới',
+                html: `
+                    <input id="hw-subject" class="swal2-input" placeholder="Môn học (VD: Toán)">
+                    <input id="hw-content" class="swal2-input" placeholder="Nội dung (VD: Làm bài 5 trang 12)">
+                    <input id="hw-deadline" class="swal2-input" placeholder="Hạn nộp (VD: Thứ 6)">
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Lưu',
+                preConfirm: () => {
+                    const s = document.getElementById('hw-subject').value;
+                    const c = document.getElementById('hw-content').value;
+                    const d = document.getElementById('hw-deadline').value;
+                    if (!s || !c) Swal.showValidationMessage('Vui lòng nhập môn và nội dung');
+                    return { s, c, d };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    db.homeworks.unshift({
+                        id: Date.now(),
+                        subject: result.value.s,
+                        content: result.value.c,
+                        deadline: result.value.d,
+                        by: currentUser.fullname
+                    });
+                    saveDB();
+                    nav('homework');
+                }
+            });
+        }
+
+        function deleteHomework(id) {
+            if(confirm('Xóa bài tập này?')) {
+                db.homeworks = db.homeworks.filter(h => h.id !== id);
+                saveDB();
+                nav('homework');
+            }
+        }
+
+        // --- 4. FUNDS (QUỸ LỚP) ---
+        function renderFunds(container) {
+            const total = db.funds.reduce((acc, cur) => cur.type === 'in' ? acc + cur.amount : acc - cur.amount, 0);
+            const canManage = currentUser.role === 'admin' || currentUser.username === 'bảo' || currentUser.role === 'treasurer' || currentUser.role === 'teacher';
+
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gradient">Quỹ lớp</h2>
+                        <p class="text-3xl font-bold text-green-600 mt-1">${total.toLocaleString()} đ</p>
+                    </div>
+                    ${canManage ? `
+                        <div class="flex gap-2">
+                            <button onclick="addFund('in')" class="btn-shine bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 shadow-lg shadow-green-500/30">+ Thu</button>
+                            <button onclick="addFund('out')" class="btn-shine bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 shadow-lg shadow-red-500/30">- Chi</button>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- Mobile List -->
+                <div class="md:hidden space-y-3">
+                    ${db.funds.length ? db.funds.slice().reverse().map(f => `
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-gray-800">${f.title}</h4>
+                                <p class="text-xs text-gray-500">${f.date} • ${f.by}</p>
+                            </div>
+                            <span class="font-bold ${f.type === 'in' ? 'text-green-600' : 'text-red-600'}">
+                                ${f.type === 'in' ? '+' : '-'}${f.amount.toLocaleString()}
+                            </span>
+                        </div>
+                    `).join('') : '<p class="text-center text-gray-400">Chưa có giao dịch</p>'}
+                </div>
+
+                <!-- Desktop Table -->
+                <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                            <tr>
+                                <th class="px-6 py-3">Nội dung</th>
+                                <th class="px-6 py-3">Số tiền</th>
+                                <th class="px-6 py-3">Ngày</th>
+                                <th class="px-6 py-3">Người tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            ${db.funds.length ? db.funds.map(f => `
+                                <tr>
+                                    <td class="px-6 py-4 font-medium">${f.title}</td>
+                                    <td class="px-6 py-4 font-bold ${f.type === 'in' ? 'text-green-600' : 'text-red-600'}">
+                                        ${f.type === 'in' ? '+' : '-'}${f.amount.toLocaleString()}
+                                    </td>
+                                    <td class="px-6 py-4 text-gray-500 text-sm">${f.date}</td>
+                                    <td class="px-6 py-4 text-sm">${f.by}</td>
+                                </tr>
+                            `).reverse().join('') : '<tr><td colspan="4" class="text-center py-4 text-gray-400">Chưa có giao dịch nào</td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function addFund(type) {
+            Swal.fire({
+                title: type === 'in' ? 'Thêm khoản thu' : 'Thêm khoản chi',
+                html: `
+                    <input id="fund-title" class="swal2-input" placeholder="Nội dung (VD: Thu quỹ tháng 9)">
+                    <input id="fund-amount" type="number" class="swal2-input" placeholder="Số tiền (VNĐ)">
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Lưu',
+                confirmButtonColor: type === 'in' ? '#10B981' : '#EF4444',
+                preConfirm: () => {
+                    const title = document.getElementById('fund-title').value;
+                    const amount = parseInt(document.getElementById('fund-amount').value);
+                    if (!title || !amount) Swal.showValidationMessage('Vui lòng nhập đủ thông tin');
+                    return { title, amount };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    db.funds.push({
+                        id: Date.now(),
+                        title: result.value.title,
+                        amount: result.value.amount,
+                        type: type,
+                        date: new Date().toLocaleDateString('vi-VN'),
+                        by: currentUser.fullname
+                    });
+                    saveDB();
+                    nav('funds');
+                }
+            });
+        }
+
+        // --- 5. CHAT ---
+        let currentChatId = 'global';
+        function renderChat(container) {
+            container.innerHTML = `
+                <div class="flex h-[calc(100vh-8rem)] bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <!-- Chat Sidebar -->
+                    <div class="w-1/3 border-r border-gray-100 flex flex-col">
+                        <div class="p-4 border-b border-gray-100 bg-gray-50">
+                            <h3 class="font-bold text-gray-700">Tin nhắn</h3>
+                        </div>
+                        <div class="flex-1 overflow-y-auto" id="chat-list">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                    <!-- Chat Area -->
+                    <div class="flex-1 flex flex-col bg-gray-50/50">
+                        <div class="p-4 border-b border-gray-100 bg-white flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div id="chat-header-avatar" class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <h3 id="chat-header-name" class="font-bold text-gray-800">Nhóm Lớp 10A3</h3>
+                                    <span class="text-xs text-green-500 flex items-center gap-1"><span class="w-2 h-2 bg-green-500 rounded-full"></span> Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+                        <div class="p-4 bg-white border-t border-gray-100">
+                            <form onsubmit="sendMessage(event)" class="flex gap-2">
+                                <input id="msg-input" type="text" class="flex-1 bg-gray-100 border-0 rounded-full px-5 py-3 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Nhập tin nhắn...">
+                                <button type="submit" class="w-12 h-12 bg-blue-600 text-white rounded-full hover:bg-blue-700 shadow-lg shadow-blue-600/30 transition flex items-center justify-center">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+            updateChatList();
+            loadMessages();
+        }
+
+        function updateChatList() {
+            const list = document.getElementById('chat-list');
+            let html = `
+                <div onclick="switchChat('global')" class="p-4 flex items-center gap-3 cursor-pointer hover:bg-blue-50 transition ${currentChatId === 'global' ? 'bg-blue-50 border-r-4 border-blue-500' : ''}">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fas fa-users"></i></div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm text-gray-800">Nhóm Chung</h4>
+                        <p class="text-xs text-gray-500 truncate">Chat với cả lớp...</p>
+                    </div>
+                </div>
+            `;
+            db.users.forEach(u => {
+                if (u.id === currentUser.id) return;
+                html += `
+                    <div onclick="switchChat('${u.id}')" class="p-4 flex items-center gap-3 cursor-pointer hover:bg-blue-50 transition ${currentChatId === u.id ? 'bg-blue-50 border-r-4 border-blue-500' : ''}">
+                        <img src="${u.avatar}" class="w-10 h-10 rounded-full object-cover">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-gray-800">${u.fullname}</h4>
+                            <p class="text-xs text-gray-500 truncate">${(ROLES[u.role] || ROLES.student).label}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        function switchChat(id) {
+            currentChatId = id;
+            const headerName = document.getElementById('chat-header-name');
+            const headerAvatar = document.getElementById('chat-header-avatar');
+            
+            if (id === 'global') {
+                headerName.innerText = "Nhóm Lớp 10A3";
+                headerAvatar.innerHTML = '<i class="fas fa-users"></i>';
+                headerAvatar.className = "w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white";
+            } else {
+                const u = db.users.find(x => x.id === id);
+                headerName.innerText = u.fullname;
+                headerAvatar.innerHTML = `<img src="${u.avatar}" class="w-full h-full rounded-full object-cover">`;
+                headerAvatar.className = "w-10 h-10 rounded-full overflow-hidden";
+            }
+            updateChatList();
+            loadMessages();
+        }
+
+        function loadMessages() {
+            const container = document.getElementById('chat-messages');
+            const msgs = db.messages.filter(m => {
+                if (currentChatId === 'global') return m.to === 'global';
+                return (m.from === currentUser.id && m.to === currentChatId) || (m.from === currentChatId && m.to === currentUser.id);
+            });
+
+            container.innerHTML = msgs.map(m => {
+                const isMe = m.from === currentUser.id;
+                const sender = db.users.find(u => u.id === m.from);
+                return `
+                    <div class="flex ${isMe ? 'justify-end' : 'justify-start'} mb-2">
+                        ${!isMe && currentChatId === 'global' ? `<img src="${sender?.avatar}" class="w-8 h-8 rounded-full mr-2 self-end mb-1">` : ''}
+                        <div class="msg-bubble px-4 py-2 rounded-2xl text-sm ${isMe ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md shadow-blue-500/20 rounded-br-none' : 'bg-white text-gray-800 shadow-sm rounded-bl-none border border-gray-100'}">
+                            ${!isMe && currentChatId === 'global' ? `<p class="text-[10px] font-bold opacity-70 mb-1">${sender?.fullname}</p>` : ''}
+                            ${m.content}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('msg-input');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            db.messages.push({
+                id: Date.now(),
+                from: currentUser.id,
+                to: currentChatId,
+                content: txt,
+                time: Date.now()
+            });
+            saveDB();
+            input.value = '';
+            loadMessages();
+        }
+
+        // --- 6. ADMIN ---
+        function renderAdmin(container) {
+            if (currentUser.role !== 'admin' && currentUser.username !== 'bảo') {
+                container.innerHTML = '<div class="text-center p-10 text-red-500 font-bold">Bạn không có quyền truy cập!</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-6">
+                    <h2 class="text-xl font-bold text-gradient mb-4">Thêm thành viên mới</h2>
+                    <form id="add-user-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="new-name" placeholder="Họ và tên" class="p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <input type="text" id="new-user" placeholder="Tên đăng nhập" class="p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <select id="new-role" class="p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500">
+                            ${Object.keys(ROLES).map(k => `<option value="${k}">${ROLES[k].label}</option>`).join('')}
+                        </select>
+                        <select id="new-group" class="p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="0">Không thuộc tổ nào</option>
+                            <option value="1">Tổ 1</option>
+                            <option value="2">Tổ 2</option>
+                            <option value="3">Tổ 3</option>
+                        </select>
+                        <button type="submit" class="btn-shine md:col-span-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-blue-500/30 hover:shadow-xl transition">Tạo tài khoản</button>
+                    </form>
+                </div>
+
+                <!-- Mobile List -->
+                <div class="md:hidden space-y-3">
+                    ${db.users.map(u => {
+                        const role = ROLES[u.role] || ROLES.student;
+                        return `
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-gray-800">${u.fullname}</h4>
+                                <p class="text-xs text-gray-500">${u.username} • ${role.label}</p>
+                            </div>
+                            ${u.role !== 'admin' && u.username !== 'bảo' ? `<button onclick="deleteUser('${u.id}')" class="text-red-500 bg-red-50 p-2 rounded-lg"><i class="fas fa-trash"></i></button>` : ''}
+                        </div>`;
+                    }).join('')}
+                </div>
+
+                <!-- Desktop Table -->
+                <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-4 border-b font-bold text-gray-700">Danh sách tài khoản hệ thống</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                                <tr>
+                                    <th class="px-6 py-3">User</th>
+                                    <th class="px-6 py-3">Tên</th>
+                                    <th class="px-6 py-3">Role</th>
+                                    <th class="px-6 py-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${db.users.map(u => {
+                                    const role = ROLES[u.role] || ROLES.student;
+                                    return `
+                                    <tr class="border-b last:border-0">
+                                        <td class="px-6 py-3 font-mono text-sm">${u.username}</td>
+                                        <td class="px-6 py-3">${u.fullname}</td>
+                                        <td class="px-6 py-3"><span class="text-xs font-bold px-2 py-1 rounded ${role.color}">${role.label}</span></td>
+                                        <td class="px-6 py-3">
+                                            ${u.role !== 'admin' && u.username !== 'bảo' ? `<button onclick="deleteUser('${u.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>` : ''}
+                                        </td>
+                                    </tr>
+                                `}).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('add-user-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-name').value;
+                const user = document.getElementById('new-user').value;
+                const role = document.getElementById('new-role').value;
+                const group = parseInt(document.getElementById('new-group').value);
+
+                if (db.users.find(u => u.username === user)) {
+                    Swal.fire('Lỗi', 'Tên đăng nhập đã tồn tại!', 'error');
+                    return;
+                }
+
+                db.users.push({
+                    id: Date.now().toString(),
+                    username: user,
+                    password: '123', // Default
+                    fullname: name,
+                    phone: '',
+                    role: role,
+                    group: group,
+                    points: 100,
+                    avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`
+                });
+                saveDB();
+                Swal.fire('Thành công', 'Đã thêm tài khoản mới. Mật khẩu mặc định: 123', 'success');
+                nav('admin');
+            });
+        }
+
+        function deleteUser(id) {
+            Swal.fire({
+                title: 'Xóa tài khoản?',
+                text: "Bạn không thể hoàn tác hành động này!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Xóa ngay'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    db.users = db.users.filter(u => u.id !== id);
+                    saveDB();
+                    nav('admin');
+                    Swal.fire('Đã xóa!', 'Tài khoản đã bị xóa.', 'success');
+                }
+            })
+        }
+
+        // --- 7. PROFILE ---
+        function renderProfile(container) {
+            // Ensure user has settings object
+            if (!currentUser.settings) currentUser.settings = { notifications: true, sound: true };
+            if (!currentUser.social) currentUser.social = { facebook: '', bio: '', dob: '' };
+
+            // Parse DOB
+            const [y, m, d] = (currentUser.social.dob || '--').split('-');
+
+            const avatarSrc = tempAvatarData || currentUser.avatar;
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Left Column: Profile Card -->
+                    <div class="md:col-span-1">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden text-center p-6">
+                            <div class="relative inline-block mb-4">
+                                <img id="profile-img-preview" src="${avatarSrc}" class="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover bg-gray-100">
+                                <label for="avatar-upload" class="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700 shadow-md transition transform hover:scale-110">
+                                    <i class="fas fa-camera text-sm"></i>
+                                </label>
+                                <input type="file" id="avatar-upload" class="hidden" accept="image/*" onchange="handleAvatarChange(this)">
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-800">${currentUser.fullname}</h2>
+                            <p class="text-blue-600 font-bold text-sm mb-4 uppercase tracking-wider">${(ROLES[currentUser.role] || ROLES.student).label}</p>
+                            
+                            <div class="flex justify-center gap-2 mb-6">
+                                <div class="text-center px-4">
+                                    <span class="block font-bold text-lg text-gray-800">${currentUser.points || 0}</span>
+                                    <span class="text-xs text-gray-500">Điểm</span>
+                                </div>
+                                <div class="w-px bg-gray-200"></div>
+                                <div class="text-center px-4">
+                                    <span class="block font-bold text-lg text-gray-800">${currentUser.group || 0}</span>
+                                    <span class="text-xs text-gray-500">Tổ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Tabs & Forms -->
+                    <div class="md:col-span-2">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <!-- Tabs Header -->
+                            <div class="flex border-b border-gray-100">
+                                <button onclick="switchProfileTab('info')" id="tab-btn-info" class="flex-1 py-4 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50/50 transition">
+                                    <i class="fas fa-user-edit mr-2"></i> Thông tin
+                                </button>
+                                <button onclick="switchProfileTab('settings')" id="tab-btn-settings" class="flex-1 py-4 text-sm font-bold text-gray-500 hover:text-gray-700 transition">
+                                    <i class="fas fa-cog mr-2"></i> Cài đặt
+                                </button>
+                            </div>
+
+                            <!-- Tab Content: Info -->
+                            <div id="tab-content-info" class="p-6">
+                                <form onsubmit="updateProfileInfo(event)" class="space-y-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Họ và tên</label>
+                                            <input type="text" id="update-fullname" value="${currentUser.fullname}" class="w-full p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Ngày sinh</label>
+                                            <div class="grid grid-cols-3 gap-2">
+                                                <select id="dob-day" class="p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500 text-sm"></select>
+                                                <select id="dob-month" class="p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500 text-sm"></select>
+                                                <select id="dob-year" class="p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500 text-sm"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tổ sinh hoạt</label>
+                                        <select id="update-group" class="w-full p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500">
+                                            <option value="0" ${currentUser.group == 0 ? 'selected' : ''}>Không thuộc tổ nào</option>
+                                            <option value="1" ${currentUser.group == 1 ? 'selected' : ''}>Tổ 1</option>
+                                            <option value="2" ${currentUser.group == 2 ? 'selected' : ''}>Tổ 2</option>
+                                            <option value="3" ${currentUser.group == 3 ? 'selected' : ''}>Tổ 3</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Facebook (Link)</label>
+                                        <div class="relative">
+                                            <span class="absolute left-3 top-3 text-gray-400"><i class="fab fa-facebook"></i></span>
+                                            <input type="url" id="update-facebook" value="${currentUser.social?.facebook || ''}" placeholder="https://facebook.com/..." class="w-full pl-10 p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Giới thiệu ngắn</label>
+                                        <textarea id="update-bio" rows="3" placeholder="Viết gì đó về bạn..." class="w-full p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500">${currentUser.social?.bio || ''}</textarea>
+                                    </div>
+
+                                    <div class="pt-2">
+                                        <button type="submit" class="btn-shine bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-600/30">Lưu thông tin</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Tab Content: Settings -->
+                            <div id="tab-content-settings" class="p-6 hidden">
+                                <form onsubmit="updateProfileSettings(event)" class="space-y-6">
+                                    <!-- Password Section -->
+                                    <div class="border-b border-gray-100 pb-6">
+                                        <h3 class="font-bold text-gray-800 mb-4">Đổi mật khẩu</h3>
+                                        <div class="space-y-3">
+                                            <input type="password" id="current-pass" class="w-full p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mật khẩu hiện tại">
+                                            <div class="grid grid-cols-2 gap-3">
+                                                <input type="password" id="new-pass" class="w-full p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mật khẩu mới">
+                                                <input type="password" id="confirm-pass" class="w-full p-3 border rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Xác nhận">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- App Settings -->
+                                    <div>
+                                        <h3 class="font-bold text-gray-800 mb-4">Cấu hình ứng dụng</h3>
+                                        <div class="space-y-3">
+                                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center"><i class="fas fa-bell"></i></div>
+                                                    <span class="font-medium text-gray-700">Thông báo</span>
+                                                </div>
+                                                <label class="relative inline-flex items-center cursor-pointer">
+                                                    <input type="checkbox" id="setting-notif" class="sr-only peer" ${currentUser.settings?.notifications ? 'checked' : ''}>
+                                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                                </label>
+                                            </div>
+                                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-8 h-8 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center"><i class="fas fa-volume-up"></i></div>
+                                                    <span class="font-medium text-gray-700">Âm thanh</span>
+                                                </div>
+                                                <label class="relative inline-flex items-center cursor-pointer">
+                                                    <input type="checkbox" id="setting-sound" class="sr-only peer" ${currentUser.settings?.sound ? 'checked' : ''}>
+                                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-2">
+                                        <button type="submit" class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-gray-900 transition shadow-lg">Lưu cài đặt</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Populate Date Selects
+            const daySel = document.getElementById('dob-day');
+            const monthSel = document.getElementById('dob-month');
+            const yearSel = document.getElementById('dob-year');
+
+            daySel.innerHTML = '<option value="">Ngày</option>' + Array.from({length: 31}, (_, i) => `<option value="${String(i+1).padStart(2,'0')}" ${d === String(i+1).padStart(2,'0') ? 'selected' : ''}>${i+1}</option>`).join('');
+            monthSel.innerHTML = '<option value="">Tháng</option>' + Array.from({length: 12}, (_, i) => `<option value="${String(i+1).padStart(2,'0')}" ${m === String(i+1).padStart(2,'0') ? 'selected' : ''}>${i+1}</option>`).join('');
+            
+            const currentYear = new Date().getFullYear();
+            yearSel.innerHTML = '<option value="">Năm</option>' + Array.from({length: 50}, (_, i) => {
+                const val = currentYear - 10 - i;
+                return `<option value="${val}" ${y === String(val) ? 'selected' : ''}>${val}</option>`;
+            }).join('');
+        }
+
+        function handleAvatarChange(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    tempAvatarData = e.target.result;
+                    const img = document.getElementById('profile-img-preview');
+                    if (img) img.src = tempAvatarData;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function switchProfileTab(tab) {
+            const infoBtn = document.getElementById('tab-btn-info');
+            const settingsBtn = document.getElementById('tab-btn-settings');
+            const infoContent = document.getElementById('tab-content-info');
+            const settingsContent = document.getElementById('tab-content-settings');
+
+            if (tab === 'info') {
+                infoBtn.className = "flex-1 py-4 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50/50 transition";
+                settingsBtn.className = "flex-1 py-4 text-sm font-bold text-gray-500 hover:text-gray-700 transition";
+                infoContent.classList.remove('hidden');
+                settingsContent.classList.add('hidden');
+            } else {
+                settingsBtn.className = "flex-1 py-4 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50/50 transition";
+                infoBtn.className = "flex-1 py-4 text-sm font-bold text-gray-500 hover:text-gray-700 transition";
+                settingsContent.classList.remove('hidden');
+                infoContent.classList.add('hidden');
+            }
+        }
+
+        function updateProfileInfo(e) {
+            e.preventDefault();
+            const fullname = document.getElementById('update-fullname').value;
+            const newGroup = parseInt(document.getElementById('update-group').value);
+            const d = document.getElementById('dob-day').value;
+            const m = document.getElementById('dob-month').value;
+            const y = document.getElementById('dob-year').value;
+            const dob = (d && m && y) ? `${y}-${m}-${d}` : '';
+            const facebook = document.getElementById('update-facebook').value;
+            const bio = document.getElementById('update-bio').value;
+            
+            const idx = db.users.findIndex(u => u.id === currentUser.id);
+            if (idx !== -1) {
+                db.users[idx].fullname = fullname;
+                db.users[idx].group = newGroup;
+                if (!db.users[idx].social) db.users[idx].social = {};
+                db.users[idx].social.dob = dob;
+                db.users[idx].social.facebook = facebook;
+                db.users[idx].social.bio = bio;
+
+                // Update local currentUser
+                currentUser.fullname = fullname;
+                currentUser.group = newGroup;
+                currentUser.social = { dob, facebook, bio };
+
+                if (tempAvatarData) {
+                    db.users[idx].avatar = tempAvatarData;
+                    currentUser.avatar = tempAvatarData;
+                    tempAvatarData = null;
+                }
+
+                saveDB();
+                setupUI();
+                Swal.fire('Thành công', 'Đã cập nhật thông tin cá nhân!', 'success');
+            }
+        }
+
+        function updateProfileSettings(e) {
+            e.preventDefault();
+            const currentPass = document.getElementById('current-pass').value;
+            const newPass = document.getElementById('new-pass').value;
+            const confirmPass = document.getElementById('confirm-pass').value;
+            
+            const notif = document.getElementById('setting-notif').checked;
+            const sound = document.getElementById('setting-sound').checked;
+
+            const idx = db.users.findIndex(u => u.id === currentUser.id);
+            if (idx !== -1) {
+                // Password Logic
+                if (currentPass || newPass) {
+                    if (currentPass !== currentUser.password) return Swal.fire('Lỗi', 'Mật khẩu hiện tại không đúng!', 'error');
+                    if (!newPass) return Swal.fire('Lỗi', 'Vui lòng nhập mật khẩu mới!', 'warning');
+                    if (newPass !== confirmPass) return Swal.fire('Lỗi', 'Mật khẩu xác nhận không khớp!', 'error');
+                    db.users[idx].password = newPass;
+                    currentUser.password = newPass;
+                }
+
+                // Settings Logic
+                if (!db.users[idx].settings) db.users[idx].settings = {};
+                db.users[idx].settings.notifications = notif;
+                db.users[idx].settings.sound = sound;
+                currentUser.settings = { notifications: notif, sound: sound };
+
+                saveDB();
+                Swal.fire('Thành công', 'Đã lưu cài đặt!', 'success');
+                // Clear password fields
+                document.getElementById('current-pass').value = '';
+                document.getElementById('new-pass').value = '';
+                document.getElementById('confirm-pass').value = '';
+            }
+        }
+
+        // --- 7.5 USER PROFILE (VIEW ONLY) ---
+        function renderUserProfile(container, userId) {
+            const user = db.users.find(u => u.id === userId);
+            if (!user) {
+                container.innerHTML = '<div class="text-center p-10">Không tìm thấy thành viên</div>';
+                return;
+            }
+            
+            const role = ROLES[user.role] || ROLES.student;
+            const dob = user.social?.dob ? user.social.dob.split('-').reverse().join('/') : 'Chưa cập nhật';
+            const fb = user.social?.facebook || '#';
+            const bio = user.social?.bio || 'Chưa có giới thiệu.';
+
+            container.innerHTML = `
+                <div class="max-w-2xl mx-auto">
+                    <button onclick="nav('members')" class="mb-4 text-gray-500 hover:text-gray-800 flex items-center gap-2"><i class="fas fa-arrow-left"></i> Quay lại danh sách</button>
+                    
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div class="h-32 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+                        <div class="px-8 pb-8 relative">
+                            <div class="relative -mt-16 mb-6 flex justify-between items-end">
+                                <img src="${user.avatar}" class="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover bg-white">
+                                ${user.id !== currentUser.id ? `
+                                    <button onclick="switchChat('${user.id}'); nav('chat')" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-bold shadow-lg shadow-blue-500/30 hover:bg-blue-700 transition mb-2">
+                                        <i class="fas fa-comment-dots mr-2"></i> Nhắn tin
+                                    </button>
+                                ` : ''}
+                            </div>
+                            
+                            <div class="mb-6">
+                                <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                                    ${user.fullname} 
+                                    <span class="text-xs px-2 py-1 rounded-full ${role.color}">${role.label}</span>
+                                </h2>
+                                <p class="text-gray-500 mt-1">Tổ ${user.group || '-'}</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-3 text-gray-600"><i class="fas fa-birthday-cake w-5 text-pink-400"></i> ${dob}</div>
+                                    <div class="flex items-center gap-3 text-gray-600"><i class="fas fa-phone w-5 text-green-500"></i> ${user.phone || '---'}</div>
+                                    ${user.social?.facebook ? `<a href="${fb}" target="_blank" class="flex items-center gap-3 text-blue-600 hover:underline"><i class="fab fa-facebook w-5"></i> Facebook</a>` : '<div class="flex items-center gap-3 text-gray-400"><i class="fab fa-facebook w-5"></i> Chưa cập nhật</div>'}
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <h4 class="font-bold text-gray-700 mb-2 text-sm uppercase">Giới thiệu</h4>
+                                    <p class="text-gray-600 text-sm italic">"${bio}"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 8. POLLS (BÌNH CHỌN) ---
+        function renderPolls(container) {
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gradient">Bình chọn lớp học</h2>
+                    <button onclick="createPoll()" class="btn-shine bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 shadow-lg shadow-teal-500/30">+ Tạo bình chọn</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${db.polls.map(poll => {
+                        const totalVotes = poll.options.reduce((acc, opt) => acc + opt.votes.length, 0);
+                        const userVoted = poll.options.some(opt => opt.votes.includes(currentUser.id));
+                        
+                        return `
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="font-bold text-gray-800 text-lg">${poll.question}</h3>
+                                ${currentUser.role === 'admin' || currentUser.username === 'bảo' || poll.createdBy === currentUser.id ? 
+                                `<button onclick="deletePoll(${poll.id})" class="text-red-400 hover:text-red-600"><i class="fas fa-trash"></i></button>` : ''}
+                            </div>
+                            <div class="space-y-3">
+                                ${poll.options.map((opt, idx) => {
+                                    const percent = totalVotes === 0 ? 0 : Math.round((opt.votes.length / totalVotes) * 100);
+                                    const isSelected = opt.votes.includes(currentUser.id);
+                                    return `
+                                    <div onclick="${!userVoted ? `vote(${poll.id}, ${idx})` : ''}" class="relative border rounded-xl overflow-hidden cursor-pointer ${userVoted ? 'cursor-default' : 'hover:border-teal-500'} ${isSelected ? 'border-teal-500 ring-1 ring-teal-500' : 'border-gray-200'}">
+                                        <div class="absolute top-0 left-0 h-full bg-teal-50 transition-all duration-500" style="width: ${percent}%"></div>
+                                        <div class="relative p-3 flex justify-between items-center z-10">
+                                            <span class="font-medium ${isSelected ? 'text-teal-700' : 'text-gray-700'}">${opt.text}</span>
+                                            <span class="text-xs font-bold text-gray-500">${percent}% (${opt.votes.length})</span>
+                                        </div>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="mt-4 text-xs text-gray-400 flex justify-between">
+                                <span>Tổng: ${totalVotes} lượt</span>
+                                <span>Tạo bởi: ${poll.author}</span>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                    ${db.polls.length === 0 ? '<p class="text-gray-400 col-span-2 text-center">Chưa có cuộc bình chọn nào.</p>' : ''}
+                </div>
+            `;
+        }
+
+        function createPoll() {
+            Swal.fire({
+                title: 'Tạo bình chọn mới',
+                html: `
+                    <input id="poll-question" class="swal2-input" placeholder="Câu hỏi (VD: Đi đâu chơi?)">
+                    <input id="poll-opt1" class="swal2-input" placeholder="Lựa chọn 1">
+                    <input id="poll-opt2" class="swal2-input" placeholder="Lựa chọn 2">
+                    <input id="poll-opt3" class="swal2-input" placeholder="Lựa chọn 3 (Tùy chọn)">
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Tạo',
+                preConfirm: () => {
+                    const q = document.getElementById('poll-question').value;
+                    const o1 = document.getElementById('poll-opt1').value;
+                    const o2 = document.getElementById('poll-opt2').value;
+                    const o3 = document.getElementById('poll-opt3').value;
+                    if (!q || !o1 || !o2) Swal.showValidationMessage('Cần ít nhất câu hỏi và 2 lựa chọn');
+                    return { q, options: [o1, o2, o3].filter(Boolean) };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    db.polls.unshift({
+                        id: Date.now(),
+                        question: result.value.q,
+                        options: result.value.options.map(t => ({ text: t, votes: [] })),
+                        createdBy: currentUser.id,
+                        author: currentUser.fullname,
+                        date: new Date().toLocaleDateString('vi-VN')
+                    });
+                    saveDB();
+                    nav('polls');
+                }
+            });
+        }
+
+        function vote(pollId, optIdx) {
+            const poll = db.polls.find(p => p.id === pollId);
+            if (poll) {
+                poll.options[optIdx].votes.push(currentUser.id);
+                saveDB();
+                nav('polls');
+            }
+        }
+
+        function deletePoll(id) {
+            if(confirm('Xóa bình chọn này?')) {
+                db.polls = db.polls.filter(p => p.id !== id);
+                saveDB();
+                nav('polls');
+            }
+        }
+
+        // --- 9. GROUP MANAGER ---
+        function renderGroupManager(container) {
+            const groupMap = { 'leader1': 1, 'leader2': 2, 'leader3': 3 };
+            const myGroup = groupMap[currentUser.role];
+            
+            if (!myGroup) {
+                container.innerHTML = '<div class="text-center p-10 text-red-500">Bạn không phải là tổ trưởng!</div>';
+                return;
+            }
+
+            const members = db.users.filter(u => u.group === myGroup);
+
+            container.innerHTML = `
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gradient">Quản lý Tổ ${myGroup}</h2>
+                    <p class="text-gray-500">Danh sách thành viên và điểm thi đua</p>
+                </div>
+                
+                <!-- Mobile List -->
+                <div class="md:hidden space-y-4">
+                    ${members.map(u => `
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                            <div class="flex items-center gap-3 mb-3">
+                                <img src="${u.avatar}" class="w-10 h-10 rounded-full">
+                                <div class="flex-1"><h4 class="font-bold">${u.fullname}</h4><span class="text-xs text-gray-500">Điểm: <b class="${u.points >= 100 ? 'text-green-600' : 'text-red-500'}">${u.points}</b></span></div>
+                            </div>
+                            <div class="flex gap-2 justify-between">
+                                <button onclick="updatePoints('${u.id}', 1)" class="flex-1 bg-green-50 text-green-700 py-2 rounded-lg text-sm font-bold">+1</button>
+                                <button onclick="updatePoints('${u.id}', -1)" class="flex-1 bg-red-50 text-red-700 py-2 rounded-lg text-sm font-bold">-1</button>
+                                <button onclick="updatePoints('${u.id}', 5)" class="flex-1 bg-green-100 text-green-800 py-2 rounded-lg text-sm font-bold">+5</button>
+                                <button onclick="updatePoints('${u.id}', -5)" class="flex-1 bg-red-100 text-red-800 py-2 rounded-lg text-sm font-bold">-5</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Desktop Table -->
+                <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                            <tr>
+                                <th class="px-6 py-3">Thành viên</th>
+                                <th class="px-6 py-3">Điểm hiện tại</th>
+                                <th class="px-6 py-3">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            ${members.map(u => `
+                                <tr>
+                                    <td class="px-6 py-4 flex items-center gap-3">
+                                        <img src="${u.avatar}" class="w-8 h-8 rounded-full">
+                                        <span class="font-medium">${u.fullname}</span>
+                                    </td>
+                                    <td class="px-6 py-4 font-bold ${u.points >= 100 ? 'text-green-600' : 'text-red-500'}">${u.points}</td>
+                                    <td class="px-6 py-4 flex gap-2">
+                                        <button onclick="updatePoints('${u.id}', 1)" class="bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200">+1</button>
+                                        <button onclick="updatePoints('${u.id}', -1)" class="bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200">-1</button>
+                                        <button onclick="updatePoints('${u.id}', 5)" class="bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200">+5</button>
+                                        <button onclick="updatePoints('${u.id}', -5)" class="bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200">-5</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function updatePoints(userId, delta) {
+            const u = db.users.find(x => x.id === userId);
+            if (u) {
+                u.points = (u.points || 100) + delta;
+                saveDB();
+                nav('group');
+                const Toast = Swal.mixin({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 1500 });
+                Toast.fire({ icon: delta > 0 ? 'success' : 'warning', title: `Đã ${delta > 0 ? 'cộng' : 'trừ'} ${Math.abs(delta)} điểm cho ${u.fullname}` });
+            }
+        }
+
+        // --- 10. GALLERY ---
+        function renderGallery(container) {
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gradient">Kỷ yếu lớp 10A3</h2>
+                    <button onclick="document.getElementById('gallery-upload').click()" class="btn-shine bg-rose-500 text-white px-4 py-2 rounded-lg hover:bg-rose-600 shadow-lg shadow-rose-500/30"><i class="fas fa-upload"></i> Đăng ảnh</button>
+                    <input type="file" id="gallery-upload" class="hidden" accept="image/*" onchange="addPhoto(this)">
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    ${db.gallery.map(img => `
+                        <div class="group relative aspect-square rounded-xl overflow-hidden shadow-sm cursor-pointer">
+                            <img src="${img.src}" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+                                <p class="text-white text-xs font-medium truncate">Đăng bởi: ${img.author}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                    ${db.gallery.length === 0 ? '<p class="col-span-full text-center text-gray-400 py-10">Chưa có ảnh nào. Hãy đăng tấm đầu tiên!</p>' : ''}
+                </div>
+            `;
+        }
+
+        function addPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    db.gallery.unshift({ id: Date.now(), src: e.target.result, author: currentUser.fullname, date: new Date().toLocaleDateString('vi-VN') });
+                    saveDB();
+                    nav('gallery');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function openConfigModal() {
+            Swal.fire({
+                title: 'Cài đặt kết nối Server',
+                html: `
+                    <p class="text-sm text-gray-500 mb-4">Dán mã cấu hình Firebase JSON vào đây để kết nối cả lớp.</p>
+                    <textarea id="config-input" class="w-full h-32 p-3 border rounded-xl text-xs font-mono bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none" placeholder='{ "apiKey": "...", ... }'></textarea>
+                    <div class="mt-2 text-left">
+                        <a href="https://console.firebase.google.com/" target="_blank" class="text-blue-500 text-xs hover:underline">Mở Firebase Console để lấy mã</a>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Lưu & Kết nối',
+                preConfirm: () => {
+                    const val = document.getElementById('config-input').value.trim();
+                    try {
+                        return JSON.parse(val);
+                    } catch (e) {
+                        Swal.showValidationMessage('Mã JSON không hợp lệ!');
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    localStorage.setItem(CONFIG_KEY, JSON.stringify(result.value));
+                    Swal.fire('Thành công', 'Đã lưu cấu hình! Trang web sẽ tải lại.', 'success').then(() => {
+                        location.reload();
+                    });
+                }
+            });
+        }
+
+        // ================= INIT =================
+        document.getElementById('login-form').addEventListener('submit', login);
+        initDB();
+
+    </script>
+</body>
+</html>
